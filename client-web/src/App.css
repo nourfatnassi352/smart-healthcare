@@ -1,0 +1,18 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f6f8; color: #1d2733; }
+.app header { background: #0b5f7a; color: white; padding: 12px 24px; }
+.app header h1 { margin: 0 0 8px; font-size: 22px; }
+nav button { margin-right: 8px; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; }
+nav button.actif { background: #ffd166; font-weight: bold; }
+main { padding: 16px 24px; max-width: 1200px; }
+.carte { background: white; border-radius: 8px; padding: 12px 16px; margin: 14px 0; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.urgence { border-left: 6px solid #d62828; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e7eb; }
+tr.critique { background: #fdecea; }
+input, select { padding: 6px; margin: 4px 0; }
+label { display: block; margin: 6px 0; }
+button { padding: 6px 12px; cursor: pointer; }
+.message { background: #fff3cd; padding: 8px 12px; border-radius: 6px; }
+.ok { color: #1b7f3b; }
+.ko { color: #c0392b; }
+.workflow { border-top: 1px solid #e3e7eb; padding: 6px 0; }
