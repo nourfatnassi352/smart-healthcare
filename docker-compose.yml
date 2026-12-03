@@ -1,0 +1,56 @@
+services:
+  # ----- Services de A -----
+  soap-dossier-cnam:
+    build: ./services/soap-dossier-cnam
+    ports: ["8081:8081"]
+
+  grpc-telemetrie:
+    build: ./services/grpc-telemetrie
+    ports: ["9090:9090"]
+
+  # ----- Services de B -----
+  rest-portail-patient:
+    build: ./services/rest-portail-patient
+    ports: ["8082:8082"]
+
+  graphql-dashboard:
+    build: ./services/graphql-dashboard
+    ports: ["8083:8083"]
+
+  # ----- Orchestrateur (A) -----
+  orchestrateur-urgence:
+    build: ./services/orchestrateur-urgence
+    ports: ["8084:8084"]
+    environment:
+      SERVICES_SOAP_URL: http://soap-dossier-cnam:8081/dossier
+      SERVICES_REST_URL: http://rest-portail-patient:8082
+      SERVICES_GRAPHQL_URL: http://graphql-dashboard:8083/graphql
+      SERVICES_GRPC_HOST: grpc-telemetrie
+    depends_on: [soap-dossier-cnam, rest-portail-patient, graphql-dashboard, grpc-telemetrie]
+
+  # ----- Gateway et client (B) -----
+  api-gateway:
+    build: ./api-gateway
+    ports: ["8080:8080"]
+    environment:
+      SOAP_URL: http://soap-dossier-cnam:8081
+      REST_URL: http://rest-portail-patient:8082
+      GRAPHQL_URL: http://graphql-dashboard:8083
+      ORCH_URL: http://orchestrateur-urgence:8084
+    depends_on: [orchestrateur-urgence]
+
+  client-web:
+    build:
+      context: ./client-web
+      args:
+        VITE_GATEWAY_URL: http://localhost:8080
+    ports: ["3000:80"]
+    depends_on: [api-gateway]
+
+  # ----- Capteur (A) : démarre seulement quand on le demande -----
+  capteur:
+    build: ./simulateurs/capteur-simulateur
+    environment:
+      GRPC_HOST: grpc-telemetrie
+    depends_on: [grpc-telemetrie, orchestrateur-urgence]
+    profiles: ["demo"]
