@@ -1,0 +1,358 @@
+{
+  "info": {
+    "name": "Portail patient",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Profil PAT-0001 (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/patients/PAT-0001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Patient inconnu (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/patients/PAT-9999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Creneaux libres MED-01 (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/creneaux?medecinId=MED-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Prendre un RDV (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/rendez-vous",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idPatient\": \"PAT-0001\",\n  \"creneauId\": 1,\n  \"motif\": \"Contrôle\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Meme creneau : conflit (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/rendez-vous",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idPatient\": \"PAT-0001\",\n  \"creneauId\": 1,\n  \"motif\": \"Contrôle\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 409', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - idPatient manquant (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/rendez-vous",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"creneauId\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Changer de creneau (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/rendez-vous/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idPatient\": \"PAT-0001\",\n  \"creneauId\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "pm.test('Contenu', () => { pm.expect(pm.response.json().creneauId).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Annuler le RDV (204)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "http://localhost:8082/api/rendez-vous/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - RDV supprime (404)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/rendez-vous/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Mettre a jour le telephone (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/patients/PAT-0001",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"telephone\": \"+216 99 999 999\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "pm.test('Contenu', () => { pm.expect(pm.response.json().telephone).to.eql('+216 99 999 999'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Ordonnances PAT-0001 (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:8082/api/patients/PAT-0001/ordonnances"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "pm.test('Contenu', () => { pm.expect(pm.response.json().length).to.eql(2); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Ambulance (contrat A) (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/ambulances",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idPatient\": \"PAT-0002\",\n  \"motif\": \"test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+              "pm.test('Contenu', () => { pm.expect(pm.response.json()).to.have.property('id'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - RDV urgence (contrat A) (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "http://localhost:8082/api/rendez-vous/urgence",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idPatient\": \"PAT-0003\",\n  \"motif\": \"test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 201', () => pm.response.to.have.status(201));",
+              "pm.test('Contenu', () => { pm.expect(pm.response.json().type).to.eql('URGENCE'); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

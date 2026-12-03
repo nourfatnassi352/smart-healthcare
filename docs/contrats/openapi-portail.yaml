@@ -1,0 +1,349 @@
+openapi: 3.1.0
+info:
+  title: OpenAPI definition
+  version: v0
+servers:
+- url: http://localhost:8082
+  description: Generated server url
+paths:
+  /api/rendez-vous/{id}:
+    get:
+      tags:
+      - rendez-vous-controller
+      operationId: lire
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RendezVous"
+    put:
+      tags:
+      - rendez-vous-controller
+      operationId: modifier
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeRdv"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RendezVous"
+    delete:
+      tags:
+      - rendez-vous-controller
+      operationId: annuler
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: OK
+  /api/patients/{id}:
+    get:
+      tags:
+      - patient-controller
+      operationId: profil
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Patient"
+    put:
+      tags:
+      - patient-controller
+      operationId: majProfil
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MiseAJourProfil"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Patient"
+  /api/rendez-vous:
+    post:
+      tags:
+      - rendez-vous-controller
+      operationId: creer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeRdv"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RendezVous"
+  /api/rendez-vous/urgence:
+    post:
+      tags:
+      - rendez-vous-controller
+      operationId: urgence
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeUrgence"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RendezVous"
+  /api/ambulances:
+    post:
+      tags:
+      - rendez-vous-controller
+      operationId: ambulance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemandeUrgence"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Ambulance"
+  /api/patients/{id}/rendez-vous:
+    get:
+      tags:
+      - patient-controller
+      operationId: rendezVous
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RendezVous"
+  /api/patients/{id}/ordonnances:
+    get:
+      tags:
+      - patient-controller
+      operationId: ordonnances
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ordonnance"
+  /api/creneaux:
+    get:
+      tags:
+      - rendez-vous-controller
+      operationId: creneaux
+      parameters:
+      - name: medecinId
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Creneau"
+components:
+  schemas:
+    DemandeRdv:
+      type: object
+      properties:
+        idPatient:
+          type: string
+          minLength: 1
+        creneauId:
+          type: integer
+          format: int64
+        motif:
+          type: string
+      required:
+      - creneauId
+      - idPatient
+    RendezVous:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        idPatient:
+          type: string
+        creneauId:
+          type: integer
+          format: int64
+        idMedecin:
+          type: string
+        nomMedecin:
+          type: string
+        dateHeure:
+          type: string
+          format: date-time
+        motif:
+          type: string
+        type:
+          type: string
+          enum:
+          - NORMAL
+          - URGENCE
+        statut:
+          type: string
+    MiseAJourProfil:
+      type: object
+      properties:
+        telephone:
+          type: string
+        email:
+          type: string
+        adresse:
+          type: string
+    Patient:
+      type: object
+      properties:
+        id:
+          type: string
+        nom:
+          type: string
+        prenom:
+          type: string
+        dateNaissance:
+          type: string
+          format: date
+        telephone:
+          type: string
+        email:
+          type: string
+        adresse:
+          type: string
+    DemandeUrgence:
+      type: object
+      properties:
+        idPatient:
+          type: string
+          minLength: 1
+        motif:
+          type: string
+      required:
+      - idPatient
+    Ambulance:
+      type: object
+      properties:
+        idPatient:
+          type: string
+        motif:
+          type: string
+        id:
+          type: integer
+          format: int64
+        statut:
+          type: string
+        demandeeLe:
+          type: string
+          format: date-time
+    Ordonnance:
+      type: object
+      properties:
+        idPatient:
+          type: string
+        nomMedecin:
+          type: string
+        date:
+          type: string
+          format: date
+        medicaments:
+          type: string
+        posologie:
+          type: string
+        id:
+          type: integer
+          format: int64
+    Creneau:
+      type: object
+      properties:
+        idMedecin:
+          type: string
+        nomMedecin:
+          type: string
+        specialite:
+          type: string
+        debut:
+          type: string
+          format: date-time
+        id:
+          type: integer
+          format: int64
+        libre:
+          type: boolean

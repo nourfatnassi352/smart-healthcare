@@ -1,0 +1,50 @@
+# Requêtes de test du service GraphQL (guide, étape 3.7) - http://localhost:8083/graphiql
+
+# Test 1 - Dossier complet en une seule requête
+query DossierComplet {
+  patient(id: "PAT-0002") {
+    nom
+    prenom
+    niveauRisque
+    constantes(dernieres: 3) { type valeur unite mesureLe }
+    alertes(dernieres: 3) { type gravite recueLe }
+    traitementEnCours { medicament posologie }
+  }
+}
+
+# Test 2 - Seulement le nom (pas d'over-fetching)
+query JusteLeNom {
+  patient(id: "PAT-0002") { nom }
+}
+
+# Test 3 - Filtrage dynamique
+query PatientsARisque {
+  patients(filtre: { serviceHospitalier: "Cardiologie", niveauRisque: ELEVE }) {
+    id nom pathologie niveauRisque
+  }
+}
+
+# Test 4 - Historique paginé
+query HistoriquePage2 {
+  patient(id: "PAT-0001") {
+    historiqueSoins(limit: 5, offset: 5) { date acte medecin }
+  }
+}
+
+# Test 5 - Mutation de l'orchestrateur (onglet Variables ci-dessous)
+mutation Creer($input: FicheInput!) {
+  creerFicheIntervention(input: $input) { id creeLe patient { nom } }
+}
+# Variables :
+# { "input": { "patientId": "PAT-0002", "typeAlerte": "FREQUENCE_CARDIAQUE", "gravite": "CRITIQUE",
+#   "valeur": 172.0, "couverture": "Couvert 80 %", "action": "AMBULANCE", "referenceAction": "1" } }
+
+# Test 6 - Les fiches d'urgence
+query Fiches {
+  fichesIntervention(dernieres: 5) { id gravite action couverture patient { nom prenom } }
+}
+
+# Test 7 - Erreur de schéma attendue (champ inexistant)
+query ErreurSchema {
+  patient(id: "PAT-0001") { salaire }
+}
