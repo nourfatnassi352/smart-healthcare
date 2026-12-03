@@ -1,0 +1,64 @@
+# Niveau de risque d'un patient ou gravité d'une alerte
+enum NiveauRisque { FAIBLE MOYEN ELEVE CRITIQUE }
+
+type Query {
+  "Un patient par son identifiant (PAT-0001...)"
+  patient(id: ID!): Patient
+  "Filtrage dynamique (tous les critères sont optionnels)"
+  patients(filtre: FiltrePatients): [Patient!]!
+  "Dernières fiches d'intervention d'urgence"
+  fichesIntervention(dernieres: Int = 10): [FicheIntervention!]!
+}
+
+type Mutation {
+  "Appelée par l'orchestrateur (A) à la fin du workflow d'urgence"
+  creerFicheIntervention(input: FicheInput!): FicheIntervention!
+}
+
+input FiltrePatients {
+  serviceHospitalier: String
+  pathologie: String
+  niveauRisque: NiveauRisque
+}
+
+type Patient {
+  id: ID!
+  nom: String!
+  prenom: String!
+  age: Int
+  serviceHospitalier: String
+  pathologie: String
+  niveauRisque: NiveauRisque!
+  constantes(dernieres: Int = 5): [Constante!]!
+  alertes(dernieres: Int = 5): [AlerteMedicale!]!
+  traitementEnCours: [Traitement!]!
+  historiqueSoins(limit: Int = 10, offset: Int = 0): [Soin!]!
+}
+
+type Constante { type: String!  valeur: Float!  unite: String!  mesureLe: String! }
+type AlerteMedicale { id: ID!  type: String!  gravite: NiveauRisque!  valeur: Float  recueLe: String! }
+type Traitement { medicament: String!  posologie: String!  depuis: String }
+type Soin { date: String!  acte: String!  medecin: String }
+
+type FicheIntervention {
+  id: ID!
+  patient: Patient!
+  typeAlerte: String!
+  gravite: NiveauRisque!
+  valeur: Float
+  couverture: String!        # "Couvert 80 %", "Non couvert" ou "A verifier"
+  action: String!            # "AMBULANCE", "RDV_URGENCE" ou "A_TRAITER_MANUELLEMENT"
+  referenceAction: String    # n° d'ambulance ou de RDV (venant du REST)
+  creeLe: String!
+}
+
+# Type "input" séparé : le client n'envoie ni id ni creeLe (Ch. 6, p. 11 et 12)
+input FicheInput {
+  patientId: ID!
+  typeAlerte: String!
+  gravite: NiveauRisque!
+  valeur: Float
+  couverture: String!
+  action: String!
+  referenceAction: String
+}
