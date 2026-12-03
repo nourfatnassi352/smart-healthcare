@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package telemetrie;
+
+option java_multiple_files = true;                      // une classe Java par message
+option java_package = "tn.smarthealth.telemetrie.grpc"; // package des classes générées
+
+import "google/protobuf/timestamp.proto";
+
+enum TypeMesure {
+  TYPE_MESURE_INCONNU = 0;     // en proto3, la valeur 0 est la valeur par défaut
+  FREQUENCE_CARDIAQUE = 1;     // battements par minute
+  SPO2 = 2;                    // saturation en oxygène (%)
+  FREQUENCE_RESPIRATOIRE = 3;
+  CHUTE = 4;                   // accélération en g
+}
+
+enum Gravite {
+  GRAVITE_INCONNUE = 0;        // = mesure normale
+  ATTENTION = 1;
+  CRITIQUE = 2;
+}
+
+message Mesure {
+  string id_patient = 1;
+  string id_capteur = 2;
+  TypeMesure type = 3;
+  double valeur = 4;
+  google.protobuf.Timestamp horodatage = 5;
+}
+
+message ResumeEnvoi {
+  int32 mesures_recues = 1;
+  int32 alertes_declenchees = 2;
+}
+
+message FiltreAlertes {
+  Gravite gravite_min = 1;     // ex. ATTENTION = recevoir ATTENTION et CRITIQUE
+}
+
+message Alerte {
+  string id_alerte = 1;
+  string id_patient = 2;
+  TypeMesure type = 3;
+  double valeur = 4;
+  Gravite gravite = 5;
+  string message = 6;
+  google.protobuf.Timestamp horodatage = 7;
+}
+
+service TelemetrieService {
+  // Streaming CLIENT : le capteur pousse ses mesures, le serveur répond un résumé à la fin
+  rpc EnvoyerMesures (stream Mesure) returns (ResumeEnvoi);
+  // Streaming SERVEUR : on s'abonne une fois, on reçoit les alertes en continu
+  rpc SuivreAlertes (FiltreAlertes) returns (stream Alerte);
+}
