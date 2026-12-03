@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # ----- CORS : autoriser le client Web -----
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:5173"   # client en développement (Vite)
+                  - "http://localhost:3000"   # client dans Docker
+                allowedMethods: "*"
+                allowedHeaders: "*"
+          # ----- Les routes -----
+          routes:
+            - id: rest
+              uri: ${REST_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/**
+
+            - id: graphql
+              uri: ${GRAPHQL_URL:http://localhost:8083}
+              predicates:
+                - Path=/graphql,/graphiql/**
+              filters:
+                - PreserveHostHeader          # la redirection de GraphiQL reste sur le port 8080
+
+            - id: orchestrateur
+              uri: ${ORCH_URL:http://localhost:8084}
+              predicates:
+                - Path=/orchestrateur/**
+
+            - id: soap
+              uri: ${SOAP_URL:http://localhost:8081}
+              predicates:
+                - Path=/soap/**
+              filters:
+                - StripPrefix=1               # /soap/dossier -> /dossier
