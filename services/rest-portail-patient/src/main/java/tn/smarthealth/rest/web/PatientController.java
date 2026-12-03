@@ -2,6 +2,7 @@ package tn.smarthealth.rest.web;
 
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import tn.smarthealth.rest.dto.Requetes.MiseAJourProfil;
 import tn.smarthealth.rest.model.Ordonnance;
@@ -17,7 +18,8 @@ public class PatientController {
 
     public PatientController(PortailService service) { this.service = service; }
 
-    @GetMapping("/{id}")
+    @GetMapping(value = "/{id}",
+                produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     public Patient profil(@PathVariable String id) { return service.patient(id); }
 
     @PutMapping("/{id}")
@@ -28,6 +30,7 @@ public class PatientController {
     @GetMapping("/{id}/rendez-vous")
     public List<RendezVous> rendezVous(@PathVariable String id) { return service.rdvDuPatient(id); }
 
-    @GetMapping("/{id}/ordonnances")
+    @GetMapping(value = "/{id}/ordonnances",
+                produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     public List<Ordonnance> ordonnances(@PathVariable String id) { return service.ordonnances(id); }
 }

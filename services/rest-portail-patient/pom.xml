@@ -30,6 +30,11 @@
 		<java.version>21</java.version>
 	</properties>
 	<dependencies>
+		<!-- Réponses XML (Spring Boot 4.x, Jackson 3) -->
+		<dependency>
+			<groupId>tools.jackson.dataformat</groupId>
+			<artifactId>jackson-dataformat-xml</artifactId>
+		</dependency>
 		<!-- Documentation OpenAPI / Swagger -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
